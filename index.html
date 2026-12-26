@@ -310,6 +310,210 @@
       color: rgba(255, 255, 255, 0.8);
     }
 
+    .ratio-custom {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .ratio-custom-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ratio-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .ratio-input-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 0 8px;
+      height: 36px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .ratio-input-box input {
+      width: 56px;
+      min-height: 32px;
+      padding: 2px 2px;
+      background: transparent;
+      border: 0;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ratio-input-box input:focus {
+      background: transparent;
+      border: 0;
+    }
+
+    .grind-guide {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      padding: 10px;
+    }
+
+    .grind-guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .grind-photo-btn {
+      appearance: none;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f5f2ed;
+      cursor: zoom-in;
+    }
+
+    .grind-photo-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .grind-ticks {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .grind-tick {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 5px 2px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .grind-tick.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grind-meta {
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .grind-meta span {
+      color: var(--text-muted);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 12, 8, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-card {
+      max-width: 680px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .lightbox-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .lightbox-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 8px;
+    }
+
+    .lightbox-labels small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .lightbox-close {
+      margin-top: 10px;
+      width: 100%;
+    }
+
     .params-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -785,7 +989,7 @@
         <div class="field">
           <label for="waterInput">總注水量（ml / g）</label>
           <div class="input-wrap">
-            <input id="waterInput" class="tabular" type="number" inputmode="decimal" min="10" max="3600" step="5" value="225">
+            <input id="waterInput" class="tabular" type="number" inputmode="decimal" min="10" max="5000" step="5" value="225">
             <span class="input-unit">ml</span>
           </div>
         </div>
@@ -794,12 +998,23 @@
       <div class="ratio-group">
         <div class="ratio-label-row">
           <span>粉水比快速選項</span>
-          <span>預設 1:15</span>
+          <span>預設 1:15 · 可微調</span>
         </div>
         <div class="seg-buttons" role="group" aria-label="粉水比選項">
           <button type="button" class="seg-btn" data-ratio="12">1:12<small>濃郁醇厚</small></button>
           <button type="button" class="seg-btn active" data-ratio="15">1:15<small>均衡預設</small></button>
           <button type="button" class="seg-btn" data-ratio="18">1:18<small>清爽明亮</small></button>
+        </div>
+        <div class="ratio-custom">
+          <span class="ratio-custom-label">微調粉水比（1:8–1:25）</span>
+          <div class="ratio-stepper">
+            <button type="button" class="step-btn" id="ratioDecBtn" aria-label="減少粉水比 0.5">−</button>
+            <div class="ratio-input-box">
+              <span>1 :</span>
+              <input id="ratioInput" class="tabular" type="number" inputmode="decimal" min="8" max="25" step="0.5" value="15" aria-label="自訂粉水比">
+            </div>
+            <button type="button" class="step-btn" id="ratioIncBtn" aria-label="增加粉水比 0.5">+</button>
+          </div>
         </div>
       </div>
 
@@ -836,6 +1051,24 @@
             <option value="coarse">粗研磨（建議 3:00–3:30）</option>
           </select>
         </div>
+      </div>
+
+      <div class="grind-guide" aria-label="咖啡粉粗細參考圖">
+        <div class="grind-guide-head">
+          <span>咖啡粉粗細參考圖（點圖放大）</span>
+          <span>點下方標籤可切換</span>
+        </div>
+        <button type="button" class="grind-photo-btn" id="grindPhotoBtn" aria-label="點擊放大查看五級研磨度咖啡粉參考圖">
+          <img src="grind-guide.jpg" alt="由左至右為細、中細、中、中粗、粗五種咖啡研磨粗細對照圖" loading="lazy">
+        </button>
+        <div class="grind-ticks" role="group" aria-label="研磨度快選">
+          <button type="button" class="grind-tick" data-grind="fine">細</button>
+          <button type="button" class="grind-tick" data-grind="medium-fine">中細</button>
+          <button type="button" class="grind-tick active" data-grind="medium">中</button>
+          <button type="button" class="grind-tick" data-grind="medium-coarse">中粗</button>
+          <button type="button" class="grind-tick" data-grind="coarse">粗</button>
+        </div>
+        <div class="grind-meta" id="grindMeta"></div>
       </div>
 
       <div class="hint-bar">
@@ -1005,6 +1238,20 @@
     </footer>
   </div>
 
+  <div class="lightbox" id="grindLightbox" role="dialog" aria-modal="true" aria-label="五級研磨度咖啡粉放大參考圖">
+    <div class="lightbox-card">
+      <img src="grind-guide.jpg" alt="由左至右為細、中細、中、中粗、粗五種咖啡研磨粗細放大對照圖">
+      <div class="lightbox-labels">
+        <div>細<small>細鹽／細砂</small></div>
+        <div>中細<small>細白糖</small></div>
+        <div>中<small>二號砂糖</small></div>
+        <div>中粗<small>粗海鹽</small></div>
+        <div>粗<small>粗黑胡椒</small></div>
+      </div>
+      <button type="button" class="btn btn-primary lightbox-close" id="closeLightboxBtn">關閉預覽</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1024,6 +1271,8 @@
         'fine': {
           label: '細研磨',
           rangeLabel: '1:45–2:00',
+          texture: '如細鹽／細砂糖',
+          micron: '約 400–600 µm',
           totalSec: 110,
           bloomMult: 2,
           bloomSec: 30,
@@ -1036,6 +1285,8 @@
         'medium-fine': {
           label: '中細研磨',
           rangeLabel: '2:00–2:15',
+          texture: '如細白糖',
+          micron: '約 600–750 µm',
           totalSec: 125,
           bloomMult: 2,
           bloomSec: 30,
@@ -1048,6 +1299,8 @@
         'medium': {
           label: '中研磨',
           rangeLabel: '2:15–2:35',
+          texture: '如二號砂糖／細沙',
+          micron: '約 750–900 µm',
           totalSec: 145,
           bloomMult: 2.5,
           bloomSec: 35,
@@ -1061,6 +1314,8 @@
         'medium-coarse': {
           label: '中粗研磨',
           rangeLabel: '2:35–3:00',
+          texture: '如粗海鹽',
+          micron: '約 900–1100 µm',
           totalSec: 170,
           bloomMult: 3,
           bloomSec: 40,
@@ -1074,6 +1329,8 @@
         'coarse': {
           label: '粗研磨',
           rangeLabel: '3:00–3:30',
+          texture: '如粗黑胡椒粒',
+          micron: '約 1100–1300 µm',
           totalSec: 195,
           bloomMult: 3,
           bloomSec: 45,
@@ -1104,9 +1361,17 @@
         waterInput: $('waterInput'),
         ratioDisplay: $('ratioDisplay'),
         ratioBtns: Array.from(document.querySelectorAll('.seg-btn[data-ratio]')),
+        ratioInput: $('ratioInput'),
+        ratioDecBtn: $('ratioDecBtn'),
+        ratioIncBtn: $('ratioIncBtn'),
         roastSelect: $('roastSelect'),
         tempInput: $('tempInput'),
         grindSelect: $('grindSelect'),
+        grindTicks: Array.from(document.querySelectorAll('.grind-tick[data-grind]')),
+        grindMeta: $('grindMeta'),
+        grindPhotoBtn: $('grindPhotoBtn'),
+        grindLightbox: $('grindLightbox'),
+        closeLightboxBtn: $('closeLightboxBtn'),
         tempHint: $('tempHint'),
         applyTempBtn: $('applyTempBtn'),
         brewLogicNote: $('brewLogicNote'),
@@ -1156,7 +1421,12 @@
       function fmtNum(n, digits = 1) {
         const v = Number(n);
         if (!Number.isFinite(v)) return '0';
-        return Number.isInteger(v) ? String(v) : v.toFixed(digits);
+        const fixed = Number(v.toFixed(digits));
+        return String(fixed);
+      }
+
+      function fmtWater(n) {
+        return fmtNum(n, 2);
       }
 
       function todayISO() {
@@ -1174,7 +1444,8 @@
 
       const LIMITS = {
         dose: { min: 0.1, max: 200 },
-        water: { min: 1, max: 3600 },
+        water: { min: 1, max: 5000 },
+        ratio: { min: 8, max: 25 },
         tds: { min: 0.1, max: 5 }
       };
 
@@ -1193,13 +1464,16 @@
       function buildSchedule() {
         const grind = GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium;
         const dose = getDose();
-        const totalWater = Math.round(getWater());
+        const totalWater = Number(getWater().toFixed(2));
         if (totalWater <= 0 || dose <= 0) {
           return { grind, stages: [] };
         }
 
-        // 避免低粉水比時悶蒸水量過高
-        const bloomWater = Math.max(1, Math.min(Math.round(dose * grind.bloomMult), Math.round(totalWater * 0.35)));
+        // 保留輸入的精確總水量（含小數），確保各段加總 === 最後累積水量 === 輸入總水量
+        const rawBloom = Math.min(Math.round(dose * grind.bloomMult), Math.round(totalWater * 0.35));
+        const bloomWater = rawBloom >= 1 && rawBloom < totalWater
+          ? rawBloom
+          : Number((totalWater * 0.25).toFixed(2));
         const stages = [{
           name: '悶蒸',
           startSec: 0,
@@ -1215,14 +1489,19 @@
         grind.pours.forEach((p, idx) => {
           const isLast = idx === grind.pours.length - 1;
           let targetCum = isLast ? totalWater : Math.round(totalWater * p.targetRatio);
-          if (targetCum <= prevCum) {
-            targetCum = isLast ? totalWater : Math.min(totalWater, prevCum + 1);
+          if (!isLast) {
+            if (targetCum <= prevCum) {
+              targetCum = Math.min(totalWater, Number((prevCum + Math.min(1, (totalWater - prevCum) / 2)).toFixed(2)));
+            } else if (targetCum > totalWater) {
+              targetCum = totalWater;
+            }
           }
+          const pourWater = Number(Math.max(0, targetCum - prevCum).toFixed(2));
           stages.push({
             name: p.name,
             startSec: prevEnd,
             endSec: p.endSec,
-            pourWater: Math.max(0, targetCum - prevCum),
+            pourWater,
             cumWater: targetCum,
             tip: p.tip
           });
@@ -1234,10 +1513,16 @@
       }
 
       function renderSchedule() {
+        const grindKey = els.grindSelect.value;
         const { grind, stages } = buildSchedule();
         els.totalTimeBadge.textContent = `目標 ${fmtTime(grind.totalSec)}`;
         els.timerTargetLabel.textContent = `建議總沖煮時間 ${fmtTime(grind.totalSec)}（${grind.label}，範圍 ${grind.rangeLabel}）`;
         els.brewLogicNote.textContent = grind.note;
+
+        els.grindTicks.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.grind === grindKey);
+        });
+        els.grindMeta.innerHTML = `<strong>${grind.label}：${grind.texture}</strong><span>${grind.micron}</span>`;
 
         if (state.timerRunning && state.elapsedSec >= grind.totalSec) {
           state.elapsedSec = grind.totalSec;
@@ -1255,8 +1540,8 @@
               <span class="stage-pill">${stageNum}</span>${st.name}
             </td>
             <td class="tabular">${fmtTime(st.startSec)}–${fmtTime(st.endSec)}</td>
-            <td class="num tabular">+${st.pourWater} ml</td>
-            <td class="num tabular"><strong>${st.cumWater} ml</strong></td>
+            <td class="num tabular">+${fmtWater(st.pourWater)} ml</td>
+            <td class="num tabular"><strong>${fmtWater(st.cumWater)} ml</strong></td>
           `;
           els.pourTableBody.appendChild(tr);
         });
@@ -1309,7 +1594,7 @@
 
         els.eyLabel.textContent = '計算萃取率';
         els.eyValue.textContent = `${ey.toFixed(1)}%`;
-        els.eyFormula.textContent = `計算：${tds}% × ${fmtNum(water, 0)} ÷ ${fmtNum(dose, 1)} = ${ey.toFixed(1)}%（目標 18–22%）`;
+        els.eyFormula.textContent = `計算：${tds}% × ${fmtWater(water)} ÷ ${fmtNum(dose, 1)} = ${ey.toFixed(1)}%（目標 18–22%）`;
 
         if (ey < 18) {
           els.eyResultBox.classList.add('out-range');
@@ -1339,7 +1624,7 @@
           els.stageTitle.textContent = '準備就緒';
           els.stageCountdown.textContent = '';
           els.stageDetail.textContent = stages.length
-            ? `第一階段：${stages[0].name} ${stages[0].pourWater} ml（0:00–${fmtTime(stages[0].endSec)}）。`
+            ? `第一階段：${stages[0].name} ${fmtWater(stages[0].pourWater)} ml（0:00–${fmtTime(stages[0].endSec)}）。`
             : `請輸入有效範圍：豆量 ${LIMITS.dose.min}–${LIMITS.dose.max}g、水量 ${LIMITS.water.min}–${LIMITS.water.max}ml。`;
           return;
         }
@@ -1358,11 +1643,11 @@
           const st = stages[activeIdx];
           const remain = Math.ceil(st.endSec - elapsed);
           els.stageBanner.classList.add('active');
-          els.stageTitle.textContent = `進行中：${st.name}（至 ${st.cumWater} ml）`;
+          els.stageTitle.textContent = `進行中：${st.name}（至 ${fmtWater(st.cumWater)} ml）`;
           els.stageCountdown.textContent = `剩 ${remain} 秒`;
           const next = stages[activeIdx + 1];
-          const nextText = next ? ` ｜ 下一段：${next.name}（${fmtTime(next.startSec)} 補至 ${next.cumWater} ml）` : ' ｜ 即將完成';
-          els.stageDetail.textContent = `本段 +${st.pourWater} ml・${st.tip}${nextText}`;
+          const nextText = next ? ` ｜ 下一段：${next.name}（${fmtTime(next.startSec)} 補至 ${fmtWater(next.cumWater)} ml）` : ' ｜ 即將完成';
+          els.stageDetail.textContent = `本段 +${fmtWater(st.pourWater)} ml・${st.tip}${nextText}`;
           rows.forEach((r, idx) => {
             if (idx < activeIdx) r.classList.add('done-stage');
             else if (idx === activeIdx) r.classList.add('active-stage');
@@ -1426,9 +1711,9 @@
         state.lastEdited = 'dose';
         const dose = getDose();
         if (dose > 0) {
-          const water = Math.round(dose * state.ratio);
+          const water = Number((dose * state.ratio).toFixed(1));
           if (Number.isFinite(water) && water >= LIMITS.water.min && water <= LIMITS.water.max) {
-            els.waterInput.value = String(water);
+            els.waterInput.value = fmtNum(water, 1);
           }
         }
         updateDerived();
@@ -1446,17 +1731,29 @@
         updateDerived();
       }
 
-      function setRatio(ratio) {
-        state.ratio = ratio;
-        els.ratioDisplay.textContent = `1 : ${ratio}`;
+      function setRatio(ratio, syncInput = true) {
+        if (!Number.isFinite(ratio) || ratio < LIMITS.ratio.min || ratio > LIMITS.ratio.max) {
+          return;
+        }
+        const cleanRatio = Number(ratio.toFixed(1));
+        state.ratio = cleanRatio;
+        els.ratioDisplay.textContent = `1 : ${fmtNum(cleanRatio, 1)}`;
+        if (syncInput) {
+          els.ratioInput.value = fmtNum(cleanRatio, 1);
+        }
         els.ratioBtns.forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.ratio) === ratio);
+          btn.classList.toggle('active', Number(btn.dataset.ratio) === cleanRatio);
         });
         if (state.lastEdited === 'water') {
           syncFromWater();
         } else {
           syncFromDose();
         }
+      }
+
+      function stepRatio(delta) {
+        const next = Math.min(LIMITS.ratio.max, Math.max(LIMITS.ratio.min, Number((state.ratio + delta).toFixed(1))));
+        setRatio(next, true);
       }
 
       function updateDerived() {
@@ -1469,7 +1766,7 @@
         const roast = ROAST_CONFIG[els.roastSelect.value] || ROAST_CONFIG.light;
         els.logDose.value = els.doseInput.value;
         els.logWater.value = els.waterInput.value;
-        els.logRatio.value = `1:${state.ratio}`;
+        els.logRatio.value = `1:${fmtNum(state.ratio, 1)}`;
         els.logTemp.value = els.tempInput.value;
         els.logGrind.value = grind.label;
         els.logRoast.value = roast.label;
@@ -1549,8 +1846,22 @@
       els.doseInput.addEventListener('input', syncFromDose);
       els.waterInput.addEventListener('input', syncFromWater);
       els.ratioBtns.forEach((btn) => {
-        btn.addEventListener('click', () => setRatio(Number(btn.dataset.ratio)));
+        btn.addEventListener('click', () => setRatio(Number(btn.dataset.ratio), true));
       });
+      els.ratioInput.addEventListener('input', () => {
+        const v = parseFloat(els.ratioInput.value);
+        if (Number.isFinite(v) && v >= LIMITS.ratio.min && v <= LIMITS.ratio.max) {
+          setRatio(v, false);
+        }
+      });
+      els.ratioInput.addEventListener('blur', () => {
+        const v = parseFloat(els.ratioInput.value);
+        if (!Number.isFinite(v) || v < LIMITS.ratio.min || v > LIMITS.ratio.max) {
+          els.ratioInput.value = fmtNum(state.ratio, 1);
+        }
+      });
+      els.ratioDecBtn.addEventListener('click', () => stepRatio(-0.5));
+      els.ratioIncBtn.addEventListener('click', () => stepRatio(0.5));
       els.roastSelect.addEventListener('change', renderRoastHint);
       els.applyTempBtn.addEventListener('click', () => {
         const r = ROAST_CONFIG[els.roastSelect.value] || ROAST_CONFIG.light;
@@ -1558,6 +1869,28 @@
         showToast(`已套用 ${r.label} 建議水溫 ${r.defaultTemp}°C`);
       });
       els.grindSelect.addEventListener('change', renderSchedule);
+      els.grindTicks.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.grindSelect.value = btn.dataset.grind;
+          renderSchedule();
+        });
+      });
+      els.grindPhotoBtn.addEventListener('click', () => {
+        els.grindLightbox.classList.add('open');
+      });
+      els.closeLightboxBtn.addEventListener('click', () => {
+        els.grindLightbox.classList.remove('open');
+      });
+      els.grindLightbox.addEventListener('click', (e) => {
+        if (e.target === els.grindLightbox) {
+          els.grindLightbox.classList.remove('open');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && els.grindLightbox.classList.contains('open')) {
+          els.grindLightbox.classList.remove('open');
+        }
+      });
       els.tdsInput.addEventListener('input', renderEY);
       els.startPauseBtn.addEventListener('click', toggleTimer);
       els.resetTimerBtn.addEventListener('click', resetTimer);

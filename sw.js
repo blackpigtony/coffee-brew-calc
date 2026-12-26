@@ -1,5 +1,5 @@
-const CACHE_NAME = 'coffee-brew-calc-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'coffee-brew-calc-v2';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './grind-guide.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
