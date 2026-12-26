@@ -1,0 +1,19 @@
+{
+  "name": "手沖咖啡計算機與參數日誌",
+  "short_name": "手沖計算機",
+  "description": "OREA 濾杯＋蛋糕濾紙手沖咖啡雙向計算、分段注水計時、TDS 萃取率計算與本機參數日誌。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f3ec",
+  "theme_color": "#3b2416",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

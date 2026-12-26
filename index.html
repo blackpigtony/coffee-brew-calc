@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3b2416">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="手沖計算機">
+  <title>手沖咖啡計算機與參數日誌</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #f8f3ec;
+      --surface: #ffffff;
+      --surface-soft: #f2ebe1;
+      --border: #e5d9ca;
+      --text: #2a1b12;
+      --text-muted: #6e5a4d;
+      --primary: #3b2416;
+      --primary-hover: #523320;
+      --accent: #b45f2a;
+      --accent-soft: #faece2;
+      --ok: #2c6e49;
+      --ok-soft: #e6f4ec;
+      --warn: #9c5700;
+      --warn-soft: #fff3df;
+      --danger: #9e2a2b;
+      --danger-soft: #fce8e8;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 2px 10px rgba(59, 36, 22, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 243, 236, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: calc(12px + env(safe-area-inset-top)) 0 10px;
+      border-bottom: 1px solid rgba(229, 217, 202, 0.8);
+      margin-bottom: 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    nav.quick-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    nav.quick-nav a {
+      text-align: center;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 4px;
+    }
+
+    nav.quick-nav a:active {
+      background: var(--surface-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 108px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .swap-arrow {
+      font-size: 18px;
+      color: var(--accent);
+      padding-bottom: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 44px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+      font-size: 14px;
+    }
+
+    .input-wrap input {
+      padding-right: 38px;
+      font-weight: 700;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .ratio-group {
+      margin-top: 12px;
+    }
+
+    .ratio-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .seg-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      min-height: 44px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+      transition: all 0.15s;
+    }
+
+    .seg-btn small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .seg-btn.active small {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .params-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    .hint-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid #f0d4be;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-bar strong {
+      color: var(--primary);
+    }
+
+    .link-btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .note-box {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+
+    /* Pour schedule table */
+    .pour-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .pour-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 6px 8px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .pour-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--surface-soft);
+      vertical-align: middle;
+    }
+
+    .pour-table th.num,
+    .pour-table td.num {
+      text-align: right;
+    }
+
+    .pour-table tr.active-stage td {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .pour-table tr.done-stage td {
+      color: var(--text-muted);
+    }
+
+    .stage-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .pour-table tr.active-stage .stage-pill {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .pour-table tr.done-stage .stage-pill {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    /* Timer */
+    .timer-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .timer-display {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      color: var(--primary);
+    }
+
+    .timer-target {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .stage-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .stage-banner.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stage-banner.finished {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .stage-banner-main {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-banner-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(59, 36, 22, 0.12);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      min-height: 46px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #eccbcb;
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Extraction yield */
+    .ey-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ey-result.in-range {
+      background: var(--ok-soft);
+      border-color: #b7dec7;
+    }
+
+    .ey-result.out-range {
+      background: var(--warn-soft);
+      border-color: #f2d5a7;
+    }
+
+    .ey-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .ey-status {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ey-formula {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Log form & list */
+    .log-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .log-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    .log-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .star-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .star-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: #b9a798;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .star-btn.on {
+      background: #fff4dd;
+      border-color: #e4b550;
+      color: #d48a00;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .log-actions .btn {
+      flex: 1;
+    }
+
+    .log-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-empty {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 18px 10px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface);
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .log-bean {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .log-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .log-stars {
+      color: #d48a00;
+      font-size: 14px;
+      letter-spacing: 1px;
+      margin: 3px 0 6px;
+    }
+
+    .log-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .chip {
+      font-size: 12px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 2px 8px;
+      color: var(--text);
+    }
+
+    .log-note {
+      font-size: 13px;
+      color: var(--text);
+      margin: 6px 0 0;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 6h14l-2 9H7L5 6z"/>
+              <path d="M4 15h16"/>
+              <path d="M8 19h8"/>
+              <path d="M12 2v4"/>
+            </svg>
+          </div>
+          <div>
+            <h1>手沖咖啡計算機</h1>
+            <p class="brand-sub">雙向計算 · 分段計時 · 參數日誌</p>
+          </div>
+        </div>
+        <span class="badge">OREA · 蛋糕濾紙</span>
+      </div>
+      <nav class="quick-nav" aria-label="快速跳轉">
+        <a href="#sec-calc">計算與參數</a>
+        <a href="#sec-timer">注水與計時</a>
+        <a href="#sec-ey">萃取率</a>
+        <a href="#sec-log">參數日誌</a>
+      </nav>
+    </header>
+
+    <!-- 1. 雙向計算 & 參數輸入 -->
+    <section class="card" id="sec-calc">
+      <div class="card-head">
+        <h2 class="card-title">1. 粉水比雙向計算</h2>
+        <span class="card-meta tabular" id="ratioDisplay">1 : 15</span>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label for="doseInput">咖啡豆量（g）</label>
+          <div class="input-wrap">
+            <input id="doseInput" class="tabular" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="15">
+            <span class="input-unit">g</span>
+          </div>
+        </div>
+        <div class="swap-arrow" aria-hidden="true">⇄</div>
+        <div class="field">
+          <label for="waterInput">總注水量（ml / g）</label>
+          <div class="input-wrap">
+            <input id="waterInput" class="tabular" type="number" inputmode="decimal" min="10" max="3000" step="5" value="225">
+            <span class="input-unit">ml</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ratio-group">
+        <div class="ratio-label-row">
+          <span>粉水比快速選項</span>
+          <span>預設 1:15</span>
+        </div>
+        <div class="seg-buttons" role="group" aria-label="粉水比選項">
+          <button type="button" class="seg-btn" data-ratio="12">1:12<small>濃郁醇厚</small></button>
+          <button type="button" class="seg-btn active" data-ratio="15">1:15<small>均衡預設</small></button>
+          <button type="button" class="seg-btn" data-ratio="18">1:18<small>清爽明亮</small></button>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0 14px;">
+
+      <div class="card-head" style="margin-bottom:10px;">
+        <h2 class="card-title">2. 沖煮參數</h2>
+        <span class="card-meta">研磨越細，時間越短</span>
+      </div>
+
+      <div class="params-grid">
+        <div class="field">
+          <label for="roastSelect">烘焙程度</label>
+          <select id="roastSelect">
+            <option value="light" selected>淺焙</option>
+            <option value="medium">中焙</option>
+            <option value="dark">深焙</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tempInput">水溫（°C）</label>
+          <div class="input-wrap">
+            <input id="tempInput" class="tabular" type="number" inputmode="decimal" min="70" max="100" step="1" value="93">
+            <span class="input-unit">°C</span>
+          </div>
+        </div>
+        <div class="field span-2">
+          <label for="grindSelect">研磨粗細</label>
+          <select id="grindSelect">
+            <option value="fine">細研磨（建議 1:45–2:00）</option>
+            <option value="medium-fine">中細研磨（建議 2:00–2:15）</option>
+            <option value="medium" selected>中研磨（建議 2:15–2:35）</option>
+            <option value="medium-coarse">中粗研磨（建議 2:35–3:00）</option>
+            <option value="coarse">粗研磨（建議 3:00–3:30）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hint-bar">
+        <div id="tempHint">淺焙建議水溫：<strong>92–94°C</strong></div>
+        <button type="button" class="link-btn" id="applyTempBtn">套用 93°C</button>
+      </div>
+      <div class="note-box" id="brewLogicNote"></div>
+    </section>
+
+    <!-- 3. 沖煮計時器 & 分段注水表 -->
+    <section class="card" id="sec-timer">
+      <div class="card-head">
+        <h2 class="card-title">3. 沖煮計時器與分段注水</h2>
+        <span class="card-meta tabular" id="totalTimeBadge">目標 2:25</span>
+      </div>
+
+      <div class="timer-box">
+        <div class="timer-display tabular" id="timerDisplay">0:00</div>
+        <div class="timer-target tabular" id="timerTargetLabel">建議總沖煮時間 2:25（中研磨）</div>
+
+        <div class="stage-banner" id="stageBanner">
+          <div class="stage-banner-main">
+            <span id="stageTitle">準備就緒</span>
+            <span class="tabular" id="stageCountdown"></span>
+          </div>
+          <div class="stage-banner-sub tabular" id="stageDetail">點擊「開始」後依下方分段注水表提示操作。</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" class="btn btn-primary" id="startPauseBtn">開始計時</button>
+          <button type="button" class="btn btn-secondary" id="resetTimerBtn">重設</button>
+        </div>
+      </div>
+
+      <table class="pour-table" aria-label="悶蒸與分段注水表">
+        <thead>
+          <tr>
+            <th>階段</th>
+            <th>時間區間</th>
+            <th class="num">本段水量</th>
+            <th class="num">累積水量</th>
+          </tr>
+        </thead>
+        <tbody id="pourTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 4. 萃取率 -->
+    <section class="card" id="sec-ey">
+      <div class="card-head">
+        <h2 class="card-title">4. 萃取率（選填 TDS）</h2>
+        <span class="card-meta">目標範圍 18–22%</span>
+      </div>
+
+      <div class="field">
+        <label for="tdsInput">TDS 濃度（%，選填；有測得再填）</label>
+        <div class="input-wrap">
+          <input id="tdsInput" class="tabular" type="number" inputmode="decimal" min="0.1" max="5" step="0.01" placeholder="未輸入則僅顯示目標範圍">
+          <span class="input-unit">%</span>
+        </div>
+      </div>
+
+      <div class="ey-result" id="eyResultBox">
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;" id="eyLabel">參考目標範圍</div>
+          <div class="ey-value tabular" id="eyValue">18–22%</div>
+        </div>
+        <div class="ey-status" id="eyStatus">未輸入 TDS<br>不計算萃取率</div>
+      </div>
+      <div class="ey-formula" id="eyFormula">公式：萃取率 (%) = TDS (%) × 沖煮水量 ÷ 粉量</div>
+    </section>
+
+    <!-- 5. 參數日誌 -->
+    <section class="card" id="sec-log">
+      <div class="card-head">
+        <h2 class="card-title">5. 參數日誌（本機儲存）</h2>
+        <span class="card-meta tabular" id="logCount">0 筆</span>
+      </div>
+
+      <form id="logForm">
+        <div class="log-grid">
+          <div class="field span-2">
+            <label for="logBean">豆名 *</label>
+            <input id="logBean" type="text" placeholder="例如：衣索比亞 古吉 日曬" required>
+          </div>
+          <div class="field">
+            <label for="logDate">日期</label>
+            <input id="logDate" type="date">
+          </div>
+          <div class="field">
+            <label for="logTime">總時間（分:秒）</label>
+            <input id="logTime" class="tabular" type="text" placeholder="例如 2:25" value="2:25">
+          </div>
+        </div>
+
+        <div class="log-grid-3" style="margin-top:9px;">
+          <div class="field">
+            <label for="logDose">粉量 (g)</label>
+            <input id="logDose" class="tabular" type="number" inputmode="decimal" step="0.5" value="15">
+          </div>
+          <div class="field">
+            <label for="logWater">水量 (ml)</label>
+            <input id="logWater" class="tabular" type="number" inputmode="decimal" step="1" value="225">
+          </div>
+          <div class="field">
+            <label for="logRatio">粉水比</label>
+            <input id="logRatio" class="tabular" type="text" value="1:15">
+          </div>
+        </div>
+
+        <div class="log-grid-3" style="margin-top:9px;">
+          <div class="field">
+            <label for="logTemp">水溫 (°C)</label>
+            <input id="logTemp" class="tabular" type="number" inputmode="decimal" step="1" value="93">
+          </div>
+          <div class="field">
+            <label for="logGrind">研磨</label>
+            <select id="logGrind">
+              <option value="細研磨">細研磨</option>
+              <option value="中細研磨">中細研磨</option>
+              <option value="中研磨" selected>中研磨</option>
+              <option value="中粗研磨">中粗研磨</option>
+              <option value="粗研磨">粗研磨</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logRoast">烘焙</label>
+            <select id="logRoast">
+              <option value="淺焙" selected>淺焙</option>
+              <option value="中焙">中焙</option>
+              <option value="深焙">深焙</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:9px;">
+          <label>評分（1–5 星）</label>
+          <div class="star-row" id="starRow" role="group" aria-label="評分">
+            <button type="button" class="star-btn on" data-star="1" aria-label="1 星">★</button>
+            <button type="button" class="star-btn on" data-star="2" aria-label="2 星">★</button>
+            <button type="button" class="star-btn on" data-star="3" aria-label="3 星">★</button>
+            <button type="button" class="star-btn on" data-star="4" aria-label="4 星">★</button>
+            <button type="button" class="star-btn" data-star="5" aria-label="5 星">★</button>
+            <span class="card-meta tabular" id="starLabel" style="margin-left:4px;">4 / 5</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:9px;">
+          <label for="logNote">風味筆記</label>
+          <textarea id="logNote" placeholder="例如：花香明顯、柑橘酸質乾淨、尾韻帶蜂蜜甜感"></textarea>
+        </div>
+
+        <div class="log-actions">
+          <button type="button" class="btn btn-secondary" id="syncCurrentBtn">帶入目前參數</button>
+          <button type="submit" class="btn btn-accent">新增日誌</button>
+        </div>
+      </form>
+
+      <div class="log-list" id="logList"></div>
+    </section>
+
+    <footer>
+      資料僅儲存在此瀏覽器本機（localStorage）· 可於手機「加入主畫面」使用
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'coffee_brew_calc_logs_v1';
+
+      const ROAST_CONFIG = {
+        light: { label: '淺焙', minTemp: 92, maxTemp: 94, defaultTemp: 93 },
+        medium: { label: '中焙', minTemp: 89, maxTemp: 92, defaultTemp: 90 },
+        dark: { label: '深焙', minTemp: 85, maxTemp: 88, defaultTemp: 87 }
+      };
+
+      // 研磨越細，建議總沖煮時間越短（避免過度萃取與澀味）
+      const GRIND_CONFIG = {
+        'fine': {
+          label: '細研磨',
+          rangeLabel: '1:45–2:00',
+          totalSec: 110,
+          bloomMult: 2,
+          bloomSec: 30,
+          note: '細研磨接觸面積大、萃取速度快，刻意縮短總時間至 1:50（1:45–2:00），避免過萃發澀。',
+          pours: [
+            { name: '第一段注水', endSec: 55, targetRatio: 0.60, tip: '小水流穩定繞圈至 60%' },
+            { name: '第二段收尾', endSec: 110, targetRatio: 1.00, tip: '中心柔和注水至目標水量，等濾乾' }
+          ]
+        },
+        'medium-fine': {
+          label: '中細研磨',
+          rangeLabel: '2:00–2:15',
+          totalSec: 125,
+          bloomMult: 2,
+          bloomSec: 30,
+          note: '中細研磨建議 2:05（2:00–2:15），較中研磨短 20 秒，兼顧甜感與乾淨度。',
+          pours: [
+            { name: '第一段注水', endSec: 60, targetRatio: 0.60, tip: '均勻繞圈至 60%' },
+            { name: '第二段收尾', endSec: 125, targetRatio: 1.00, tip: '放慢水流至 100%，靜待濾乾' }
+          ]
+        },
+        'medium': {
+          label: '中研磨',
+          rangeLabel: '2:15–2:35',
+          totalSec: 145,
+          bloomMult: 2.5,
+          bloomSec: 35,
+          note: '中研磨為 OREA 濾杯＋蛋糕濾紙常用基準，建議總時間 2:25（2:15–2:35）。',
+          pours: [
+            { name: '第一段注水', endSec: 65, targetRatio: 0.55, tip: '穩速繞圈至 55%' },
+            { name: '第二段注水', endSec: 100, targetRatio: 0.80, tip: '水位下降約一半時補至 80%' },
+            { name: '第三段收尾', endSec: 145, targetRatio: 1.00, tip: '柔和注滿至目標水量，自然滴濾完成' }
+          ]
+        },
+        'medium-coarse': {
+          label: '中粗研磨',
+          rangeLabel: '2:35–3:00',
+          totalSec: 170,
+          bloomMult: 3,
+          bloomSec: 40,
+          note: '中粗研磨流速較快，拉長至 2:50（2:35–3:00）並採三段注水，確保萃取充足。',
+          pours: [
+            { name: '第一段注水', endSec: 75, targetRatio: 0.50, tip: '穩定繞圈至 50%' },
+            { name: '第二段注水', endSec: 120, targetRatio: 0.78, tip: '分次注水拉長接觸時間至 78%' },
+            { name: '第三段收尾', endSec: 170, targetRatio: 1.00, tip: '注滿至目標水量，完成濾乾' }
+          ]
+        },
+        'coarse': {
+          label: '粗研磨',
+          rangeLabel: '3:00–3:30',
+          totalSec: 195,
+          bloomMult: 3,
+          bloomSec: 45,
+          note: '粗研磨表面積小、萃取較慢，建議延長至 3:15（3:00–3:30），避免萃取不足偏酸薄。',
+          pours: [
+            { name: '第一段注水', endSec: 85, targetRatio: 0.48, tip: '充分悶蒸後繞圈至 48%' },
+            { name: '第二段注水', endSec: 135, targetRatio: 0.76, tip: '慢速補水至 76%' },
+            { name: '第三段收尾', endSec: 195, targetRatio: 1.00, tip: '補至總水量並靜待完整萃取' }
+          ]
+        }
+      };
+
+      const state = {
+        ratio: 15,
+        lastEdited: 'dose',
+        rating: 4,
+        timerRunning: false,
+        elapsedSec: 0,
+        timerHandle: null,
+        timerStartAt: 0,
+        baseElapsed: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        doseInput: $('doseInput'),
+        waterInput: $('waterInput'),
+        ratioDisplay: $('ratioDisplay'),
+        ratioBtns: Array.from(document.querySelectorAll('.seg-btn[data-ratio]')),
+        roastSelect: $('roastSelect'),
+        tempInput: $('tempInput'),
+        grindSelect: $('grindSelect'),
+        tempHint: $('tempHint'),
+        applyTempBtn: $('applyTempBtn'),
+        brewLogicNote: $('brewLogicNote'),
+        totalTimeBadge: $('totalTimeBadge'),
+        timerDisplay: $('timerDisplay'),
+        timerTargetLabel: $('timerTargetLabel'),
+        stageBanner: $('stageBanner'),
+        stageTitle: $('stageTitle'),
+        stageCountdown: $('stageCountdown'),
+        stageDetail: $('stageDetail'),
+        progressFill: $('progressFill'),
+        startPauseBtn: $('startPauseBtn'),
+        resetTimerBtn: $('resetTimerBtn'),
+        pourTableBody: $('pourTableBody'),
+        tdsInput: $('tdsInput'),
+        eyResultBox: $('eyResultBox'),
+        eyLabel: $('eyLabel'),
+        eyValue: $('eyValue'),
+        eyStatus: $('eyStatus'),
+        eyFormula: $('eyFormula'),
+        logForm: $('logForm'),
+        logBean: $('logBean'),
+        logDate: $('logDate'),
+        logTime: $('logTime'),
+        logDose: $('logDose'),
+        logWater: $('logWater'),
+        logRatio: $('logRatio'),
+        logTemp: $('logTemp'),
+        logGrind: $('logGrind'),
+        logRoast: $('logRoast'),
+        starBtns: Array.from(document.querySelectorAll('.star-btn[data-star]')),
+        starLabel: $('starLabel'),
+        logNote: $('logNote'),
+        syncCurrentBtn: $('syncCurrentBtn'),
+        logCount: $('logCount'),
+        logList: $('logList'),
+        toast: $('toast')
+      };
+
+      function fmtTime(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function fmtNum(n, digits = 1) {
+        const v = Number(n);
+        if (!Number.isFinite(v)) return '0';
+        return Number.isInteger(v) ? String(v) : v.toFixed(digits);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - off).toISOString().slice(0, 10);
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.remove('show'), 1900);
+      }
+
+      function getDose() {
+        const v = parseFloat(els.doseInput.value);
+        return Number.isFinite(v) && v > 0 ? v : 0;
+      }
+
+      function getWater() {
+        const v = parseFloat(els.waterInput.value);
+        return Number.isFinite(v) && v > 0 ? v : 0;
+      }
+
+      function buildSchedule() {
+        const grind = GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium;
+        const dose = getDose();
+        const totalWater = Math.round(getWater());
+        if (totalWater <= 0 || dose <= 0) {
+          return { grind, stages: [] };
+        }
+
+        // 避免低粉水比時悶蒸水量過高
+        const bloomWater = Math.max(1, Math.min(Math.round(dose * grind.bloomMult), Math.round(totalWater * 0.35)));
+        const stages = [{
+          name: '悶蒸',
+          startSec: 0,
+          endSec: grind.bloomSec,
+          pourWater: bloomWater,
+          cumWater: bloomWater,
+          tip: '均勻潤濕咖啡粉，靜置排氣'
+        }];
+
+        let prevEnd = grind.bloomSec;
+        let prevCum = bloomWater;
+
+        grind.pours.forEach((p, idx) => {
+          const isLast = idx === grind.pours.length - 1;
+          let targetCum = isLast ? totalWater : Math.round(totalWater * p.targetRatio);
+          if (targetCum <= prevCum) {
+            targetCum = isLast ? totalWater : Math.min(totalWater, prevCum + 1);
+          }
+          stages.push({
+            name: p.name,
+            startSec: prevEnd,
+            endSec: p.endSec,
+            pourWater: Math.max(0, targetCum - prevCum),
+            cumWater: targetCum,
+            tip: p.tip
+          });
+          prevEnd = p.endSec;
+          prevCum = targetCum;
+        });
+
+        return { grind, stages };
+      }
+
+      function renderSchedule() {
+        const { grind, stages } = buildSchedule();
+        els.totalTimeBadge.textContent = `目標 ${fmtTime(grind.totalSec)}`;
+        els.timerTargetLabel.textContent = `建議總沖煮時間 ${fmtTime(grind.totalSec)}（${grind.label}，範圍 ${grind.rangeLabel}）`;
+        els.brewLogicNote.textContent = grind.note;
+
+        els.pourTableBody.innerHTML = '';
+        stages.forEach((st, idx) => {
+          const tr = document.createElement('tr');
+          tr.dataset.stageIdx = String(idx);
+          const stageNum = idx === 0 ? '悶' : String(idx);
+          tr.innerHTML = `
+            <td>
+              <span class="stage-pill">${stageNum}</span>${st.name}
+            </td>
+            <td class="tabular">${fmtTime(st.startSec)}–${fmtTime(st.endSec)}</td>
+            <td class="num tabular">+${st.pourWater} ml</td>
+            <td class="num tabular"><strong>${st.cumWater} ml</strong></td>
+          `;
+          els.pourTableBody.appendChild(tr);
+        });
+
+        renderTimerState();
+      }
+
+      function renderRoastHint() {
+        const r = ROAST_CONFIG[els.roastSelect.value] || ROAST_CONFIG.light;
+        els.tempHint.innerHTML = `${r.label}建議水溫：<strong>${r.minTemp}–${r.maxTemp}°C</strong>`;
+        els.applyTempBtn.textContent = `套用 ${r.defaultTemp}°C`;
+      }
+
+      function renderEY() {
+        const raw = els.tdsInput.value.trim();
+        const dose = getDose();
+        const water = getWater();
+
+        els.eyResultBox.classList.remove('in-range', 'out-range');
+
+        if (!raw) {
+          els.eyLabel.textContent = '參考目標範圍';
+          els.eyValue.textContent = '18–22%';
+          els.eyStatus.innerHTML = '未輸入 TDS<br>不計算萃取率';
+          els.eyFormula.textContent = '公式：萃取率 (%) = TDS (%) × 沖煮水量 ÷ 粉量（僅於輸入 TDS 後計算）';
+          return;
+        }
+
+        const tds = parseFloat(raw);
+        if (!Number.isFinite(tds) || tds <= 0 || dose <= 0 || water <= 0) {
+          els.eyLabel.textContent = '輸入數值無效';
+          els.eyValue.textContent = '—';
+          els.eyStatus.textContent = '請確認 TDS、豆量、水量';
+          return;
+        }
+
+        const ey = (tds * water) / dose;
+        els.eyLabel.textContent = '計算萃取率';
+        els.eyValue.textContent = `${ey.toFixed(1)}%`;
+        els.eyFormula.textContent = `計算：${tds}% × ${fmtNum(water, 0)} ÷ ${fmtNum(dose, 1)} = ${ey.toFixed(1)}%（目標 18–22%）`;
+
+        if (ey < 18) {
+          els.eyResultBox.classList.add('out-range');
+          els.eyStatus.innerHTML = '偏低（&lt; 18%）<br>可能萃取不足';
+        } else if (ey > 22) {
+          els.eyResultBox.classList.add('out-range');
+          els.eyStatus.innerHTML = '偏高（&gt; 22%）<br>可能過度萃取';
+        } else {
+          els.eyResultBox.classList.add('in-range');
+          els.eyStatus.innerHTML = '理想區間<br>18–22%';
+        }
+      }
+
+      function renderTimerState() {
+        const { grind, stages } = buildSchedule();
+        const elapsed = state.elapsedSec;
+        els.timerDisplay.textContent = fmtTime(elapsed);
+
+        const pct = grind.totalSec > 0 ? Math.min(100, (elapsed / grind.totalSec) * 100) : 0;
+        els.progressFill.style.width = `${pct.toFixed(1)}%`;
+
+        els.stageBanner.classList.remove('active', 'finished');
+        const rows = Array.from(els.pourTableBody.querySelectorAll('tr'));
+        rows.forEach((r) => r.classList.remove('active-stage', 'done-stage'));
+
+        if (elapsed === 0 && !state.timerRunning) {
+          els.stageTitle.textContent = '準備就緒';
+          els.stageCountdown.textContent = '';
+          els.stageDetail.textContent = stages.length
+            ? `第一階段：${stages[0].name} ${stages[0].pourWater} ml（0:00–${fmtTime(stages[0].endSec)}）。`
+            : '請輸入有效豆量與水量。';
+          return;
+        }
+
+        if (elapsed >= grind.totalSec) {
+          els.stageBanner.classList.add('finished');
+          els.stageTitle.textContent = '沖煮完成';
+          els.stageCountdown.textContent = `總時間 ${fmtTime(elapsed)}`;
+          els.stageDetail.textContent = '移開濾杯，將目前總時間帶入下方參數日誌記錄吧！';
+          rows.forEach((r) => r.classList.add('done-stage'));
+          return;
+        }
+
+        const activeIdx = stages.findIndex((st) => elapsed >= st.startSec && elapsed < st.endSec);
+        if (activeIdx >= 0) {
+          const st = stages[activeIdx];
+          const remain = Math.ceil(st.endSec - elapsed);
+          els.stageBanner.classList.add('active');
+          els.stageTitle.textContent = `進行中：${st.name}（至 ${st.cumWater} ml）`;
+          els.stageCountdown.textContent = `剩 ${remain} 秒`;
+          const next = stages[activeIdx + 1];
+          const nextText = next ? ` ｜ 下一段：${next.name}（${fmtTime(next.startSec)} 補至 ${next.cumWater} ml）` : ' ｜ 即將完成';
+          els.stageDetail.textContent = `本段 +${st.pourWater} ml・${st.tip}${nextText}`;
+          rows.forEach((r, idx) => {
+            if (idx < activeIdx) r.classList.add('done-stage');
+            else if (idx === activeIdx) r.classList.add('active-stage');
+          });
+        }
+      }
+
+      function tick() {
+        const now = performance.now();
+        state.elapsedSec = state.baseElapsed + (now - state.timerStartAt) / 1000;
+        renderTimerState();
+      }
+
+      function toggleTimer() {
+        if (state.timerRunning) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+          state.timerRunning = false;
+          state.baseElapsed = state.elapsedSec;
+          els.startPauseBtn.textContent = '繼續計時';
+          els.logTime.value = fmtTime(state.elapsedSec);
+        } else {
+          state.timerRunning = true;
+          state.timerStartAt = performance.now();
+          els.startPauseBtn.textContent = '暫停';
+          tick();
+          state.timerHandle = setInterval(tick, 200);
+        }
+      }
+
+      function resetTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        state.timerRunning = false;
+        state.elapsedSec = 0;
+        state.baseElapsed = 0;
+        els.startPauseBtn.textContent = '開始計時';
+        renderTimerState();
+      }
+
+      function syncFromDose() {
+        state.lastEdited = 'dose';
+        const dose = getDose();
+        if (dose > 0) {
+          els.waterInput.value = String(Math.round(dose * state.ratio));
+        }
+        updateDerived();
+      }
+
+      function syncFromWater() {
+        state.lastEdited = 'water';
+        const water = getWater();
+        if (water > 0) {
+          const dose = water / state.ratio;
+          els.doseInput.value = fmtNum(dose, 1);
+        }
+        updateDerived();
+      }
+
+      function setRatio(ratio) {
+        state.ratio = ratio;
+        els.ratioDisplay.textContent = `1 : ${ratio}`;
+        els.ratioBtns.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.ratio) === ratio);
+        });
+        if (state.lastEdited === 'water') {
+          syncFromWater();
+        } else {
+          syncFromDose();
+        }
+      }
+
+      function updateDerived() {
+        renderSchedule();
+        renderEY();
+      }
+
+      function syncCurrentToLog(showMsg = false) {
+        const grind = GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium;
+        const roast = ROAST_CONFIG[els.roastSelect.value] || ROAST_CONFIG.light;
+        els.logDose.value = els.doseInput.value;
+        els.logWater.value = els.waterInput.value;
+        els.logRatio.value = `1:${state.ratio}`;
+        els.logTemp.value = els.tempInput.value;
+        els.logGrind.value = grind.label;
+        els.logRoast.value = roast.label;
+        els.logTime.value = state.elapsedSec >= 1 ? fmtTime(state.elapsedSec) : fmtTime(grind.totalSec);
+        if (!els.logDate.value) els.logDate.value = todayISO();
+        if (showMsg) showToast('已帶入目前沖煮參數');
+      }
+
+      function setRating(n) {
+        state.rating = n;
+        els.starBtns.forEach((btn) => {
+          btn.classList.toggle('on', Number(btn.dataset.star) <= n);
+        });
+        els.starLabel.textContent = `${n} / 5`;
+      }
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveLogs(logs) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderLogs() {
+        const logs = loadLogs();
+        els.logCount.textContent = `${logs.length} 筆`;
+        els.logList.innerHTML = '';
+
+        if (!logs.length) {
+          els.logList.innerHTML = '<div class="log-empty">尚無沖煮紀錄，完成沖煮後在上方新增第一筆吧！</div>';
+          return;
+        }
+
+        logs.forEach((item) => {
+          const stars = '★'.repeat(item.rating || 0) + '☆'.repeat(Math.max(0, 5 - (item.rating || 0)));
+          const div = document.createElement('article');
+          div.className = 'log-item';
+          div.innerHTML = `
+            <div class="log-item-head">
+              <div>
+                <h3 class="log-bean">${escapeHtml(item.bean)}</h3>
+                <div class="log-date tabular">${escapeHtml(item.date || '')}</div>
+              </div>
+              <button type="button" class="btn-danger-ghost" data-delete-id="${escapeHtml(item.id)}">刪除</button>
+            </div>
+            <div class="log-stars" aria-label="評分 ${item.rating} 星">${stars}</div>
+            <div class="log-chips tabular">
+              <span class="chip">${escapeHtml(item.dose)}g : ${escapeHtml(item.water)}ml（${escapeHtml(item.ratio)}）</span>
+              <span class="chip">${escapeHtml(item.temp)}°C</span>
+              <span class="chip">${escapeHtml(item.grind)}</span>
+              <span class="chip">${escapeHtml(item.roast)}</span>
+              <span class="chip">⏱ ${escapeHtml(item.time || '—')}</span>
+            </div>
+            ${item.note ? `<p class="log-note">${escapeHtml(item.note)}</p>` : ''}
+          `;
+          els.logList.appendChild(div);
+        });
+      }
+
+      // Bind events
+      els.doseInput.addEventListener('input', syncFromDose);
+      els.waterInput.addEventListener('input', syncFromWater);
+      els.ratioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setRatio(Number(btn.dataset.ratio)));
+      });
+      els.roastSelect.addEventListener('change', renderRoastHint);
+      els.applyTempBtn.addEventListener('click', () => {
+        const r = ROAST_CONFIG[els.roastSelect.value] || ROAST_CONFIG.light;
+        els.tempInput.value = String(r.defaultTemp);
+        showToast(`已套用 ${r.label} 建議水溫 ${r.defaultTemp}°C`);
+      });
+      els.grindSelect.addEventListener('change', renderSchedule);
+      els.tdsInput.addEventListener('input', renderEY);
+      els.startPauseBtn.addEventListener('click', toggleTimer);
+      els.resetTimerBtn.addEventListener('click', resetTimer);
+
+      els.starBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setRating(Number(btn.dataset.star)));
+      });
+      els.syncCurrentBtn.addEventListener('click', () => syncCurrentToLog(true));
+
+      els.logForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bean = els.logBean.value.trim();
+        if (!bean) {
+          els.logBean.focus();
+          return;
+        }
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          bean,
+          date: els.logDate.value || todayISO(),
+          dose: els.logDose.value || els.doseInput.value,
+          water: els.logWater.value || els.waterInput.value,
+          ratio: els.logRatio.value || `1:${state.ratio}`,
+          temp: els.logTemp.value || els.tempInput.value,
+          grind: els.logGrind.value,
+          roast: els.logRoast.value,
+          time: els.logTime.value.trim() || fmtTime((GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium).totalSec),
+          rating: state.rating,
+          note: els.logNote.value.trim()
+        };
+        const logs = loadLogs();
+        logs.unshift(entry);
+        saveLogs(logs);
+        els.logBean.value = '';
+        els.logNote.value = '';
+        renderLogs();
+        showToast('已新增參數日誌');
+      });
+
+      els.logList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        if (!confirm('確定要刪除這筆沖煮日誌嗎？')) return;
+        const next = loadLogs().filter((item) => item.id !== id);
+        saveLogs(next);
+        renderLogs();
+        showToast('已刪除日誌');
+      });
+
+      // Initialize
+      els.logDate.value = todayISO();
+      renderRoastHint();
+      updateDerived();
+      syncCurrentToLog(false);
+      renderLogs();
+
+      // Register Service Worker only on http(s) so file:// works cleanly
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
