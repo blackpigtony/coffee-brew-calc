@@ -785,7 +785,7 @@
         <div class="field">
           <label for="waterInput">總注水量（ml / g）</label>
           <div class="input-wrap">
-            <input id="waterInput" class="tabular" type="number" inputmode="decimal" min="10" max="3000" step="5" value="225">
+            <input id="waterInput" class="tabular" type="number" inputmode="decimal" min="10" max="3600" step="5" value="225">
             <span class="input-unit">ml</span>
           </div>
         </div>
@@ -1172,14 +1172,22 @@
         showToast._t = setTimeout(() => els.toast.classList.remove('show'), 1900);
       }
 
+      const LIMITS = {
+        dose: { min: 0.1, max: 200 },
+        water: { min: 1, max: 3600 },
+        tds: { min: 0.1, max: 5 }
+      };
+
       function getDose() {
         const v = parseFloat(els.doseInput.value);
-        return Number.isFinite(v) && v > 0 ? v : 0;
+        if (!Number.isFinite(v) || v < LIMITS.dose.min || v > LIMITS.dose.max) return 0;
+        return v;
       }
 
       function getWater() {
         const v = parseFloat(els.waterInput.value);
-        return Number.isFinite(v) && v > 0 ? v : 0;
+        if (!Number.isFinite(v) || v < LIMITS.water.min || v > LIMITS.water.max) return 0;
+        return v;
       }
 
       function buildSchedule() {
@@ -1231,6 +1239,12 @@
         els.timerTargetLabel.textContent = `建議總沖煮時間 ${fmtTime(grind.totalSec)}（${grind.label}，範圍 ${grind.rangeLabel}）`;
         els.brewLogicNote.textContent = grind.note;
 
+        if (state.timerRunning && state.elapsedSec >= grind.totalSec) {
+          state.elapsedSec = grind.totalSec;
+          stopTimer('重新開始');
+          els.logTime.value = fmtTime(grind.totalSec);
+        }
+
         els.pourTableBody.innerHTML = '';
         stages.forEach((st, idx) => {
           const tr = document.createElement('tr');
@@ -1272,14 +1286,27 @@
         }
 
         const tds = parseFloat(raw);
-        if (!Number.isFinite(tds) || tds <= 0 || dose <= 0 || water <= 0) {
+        if (
+          !Number.isFinite(tds) ||
+          tds < LIMITS.tds.min ||
+          tds > LIMITS.tds.max ||
+          dose <= 0 ||
+          water <= 0
+        ) {
           els.eyLabel.textContent = '輸入數值無效';
           els.eyValue.textContent = '—';
-          els.eyStatus.textContent = '請確認 TDS、豆量、水量';
+          els.eyStatus.innerHTML = `請確認範圍<br>TDS ${LIMITS.tds.min}–${LIMITS.tds.max}% / 豆 ${LIMITS.dose.min}–${LIMITS.dose.max}g / 水 ${LIMITS.water.min}–${LIMITS.water.max}ml`;
           return;
         }
 
         const ey = (tds * water) / dose;
+        if (!Number.isFinite(ey)) {
+          els.eyLabel.textContent = '輸入數值無效';
+          els.eyValue.textContent = '—';
+          els.eyStatus.textContent = '計算結果異常，請檢查輸入值';
+          return;
+        }
+
         els.eyLabel.textContent = '計算萃取率';
         els.eyValue.textContent = `${ey.toFixed(1)}%`;
         els.eyFormula.textContent = `計算：${tds}% × ${fmtNum(water, 0)} ÷ ${fmtNum(dose, 1)} = ${ey.toFixed(1)}%（目標 18–22%）`;
@@ -1313,7 +1340,7 @@
           els.stageCountdown.textContent = '';
           els.stageDetail.textContent = stages.length
             ? `第一階段：${stages[0].name} ${stages[0].pourWater} ml（0:00–${fmtTime(stages[0].endSec)}）。`
-            : '請輸入有效豆量與水量。';
+            : `請輸入有效範圍：豆量 ${LIMITS.dose.min}–${LIMITS.dose.max}g、水量 ${LIMITS.water.min}–${LIMITS.water.max}ml。`;
           return;
         }
 
@@ -1321,7 +1348,7 @@
           els.stageBanner.classList.add('finished');
           els.stageTitle.textContent = '沖煮完成';
           els.stageCountdown.textContent = `總時間 ${fmtTime(elapsed)}`;
-          els.stageDetail.textContent = '移開濾杯，將目前總時間帶入下方參數日誌記錄吧！';
+          els.stageDetail.textContent = '已達目標時間並自動停止計時，總時間已帶入下方參數日誌。';
           rows.forEach((r) => r.classList.add('done-stage'));
           return;
         }
@@ -1343,38 +1370,55 @@
         }
       }
 
-      function tick() {
-        const now = performance.now();
-        state.elapsedSec = state.baseElapsed + (now - state.timerStartAt) / 1000;
-        renderTimerState();
-      }
-
-      function toggleTimer() {
-        if (state.timerRunning) {
-          clearInterval(state.timerHandle);
-          state.timerHandle = null;
-          state.timerRunning = false;
-          state.baseElapsed = state.elapsedSec;
-          els.startPauseBtn.textContent = '繼續計時';
-          els.logTime.value = fmtTime(state.elapsedSec);
-        } else {
-          state.timerRunning = true;
-          state.timerStartAt = performance.now();
-          els.startPauseBtn.textContent = '暫停';
-          tick();
-          state.timerHandle = setInterval(tick, 200);
-        }
-      }
-
-      function resetTimer() {
+      function stopTimer(buttonLabel = '繼續計時') {
         if (state.timerHandle) {
           clearInterval(state.timerHandle);
           state.timerHandle = null;
         }
         state.timerRunning = false;
+        state.baseElapsed = state.elapsedSec;
+        els.startPauseBtn.textContent = buttonLabel;
+      }
+
+      function tick() {
+        const grind = GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium;
+        const now = performance.now();
+        const nextElapsed = state.baseElapsed + (now - state.timerStartAt) / 1000;
+        if (nextElapsed >= grind.totalSec) {
+          state.elapsedSec = grind.totalSec;
+          stopTimer('重新開始');
+          els.logTime.value = fmtTime(grind.totalSec);
+          renderTimerState();
+          showToast('沖煮完成，計時已自動停止');
+          return;
+        }
+        state.elapsedSec = nextElapsed;
+        renderTimerState();
+      }
+
+      function toggleTimer() {
+        const grind = GRIND_CONFIG[els.grindSelect.value] || GRIND_CONFIG.medium;
+        if (state.timerRunning) {
+          stopTimer('繼續計時');
+          els.logTime.value = fmtTime(state.elapsedSec);
+        } else {
+          if (state.elapsedSec >= grind.totalSec) {
+            state.elapsedSec = 0;
+            state.baseElapsed = 0;
+          }
+          state.timerRunning = true;
+          state.timerStartAt = performance.now();
+          els.startPauseBtn.textContent = '暫停';
+          tick();
+          if (state.timerRunning) {
+            state.timerHandle = setInterval(tick, 200);
+          }
+        }
+      }
+
+      function resetTimer() {
         state.elapsedSec = 0;
-        state.baseElapsed = 0;
-        els.startPauseBtn.textContent = '開始計時';
+        stopTimer('開始計時');
         renderTimerState();
       }
 
@@ -1382,7 +1426,10 @@
         state.lastEdited = 'dose';
         const dose = getDose();
         if (dose > 0) {
-          els.waterInput.value = String(Math.round(dose * state.ratio));
+          const water = Math.round(dose * state.ratio);
+          if (Number.isFinite(water) && water >= LIMITS.water.min && water <= LIMITS.water.max) {
+            els.waterInput.value = String(water);
+          }
         }
         updateDerived();
       }
@@ -1392,7 +1439,9 @@
         const water = getWater();
         if (water > 0) {
           const dose = water / state.ratio;
-          els.doseInput.value = fmtNum(dose, 1);
+          if (Number.isFinite(dose) && dose >= LIMITS.dose.min && dose <= LIMITS.dose.max) {
+            els.doseInput.value = fmtNum(dose, 1);
+          }
         }
         updateDerived();
       }
